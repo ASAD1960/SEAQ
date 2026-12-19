@@ -14,9 +14,21 @@ from app.semantic.embedder import SemanticUnavailable, embed_query, embed_texts
 _cache: dict = {"key": None, "ids": None, "matrix": None}
 
 
+def invalidate_embedding_cache() -> None:
+    """Force semantic vectors to reload on the next search."""
+    _cache.update(key=None, ids=None, matrix=None)
+
+
 def _cache_key(conn: sqlite3.Connection):
-    row = conn.execute("SELECT COUNT(*) AS n, MAX(created_at) AS m FROM embeddings WHERE model=?", (settings.embedding_model,)).fetchone()
-    return (settings.embedding_model, row["n"], row["m"])
+    database = conn.execute("PRAGMA database_list").fetchone()["file"]
+    row = conn.execute(
+        """SELECT COUNT(*) AS n, MAX(e.created_at) AS m
+           FROM embeddings e
+           JOIN documents d ON d.id = e.document_id
+           WHERE e.model = ? AND d.status = 'indexed'""",
+        (settings.embedding_model,),
+    ).fetchone()
+    return (database, settings.embedding_model, row["n"], row["m"])
 
 
 def _load(conn: sqlite3.Connection):
@@ -24,7 +36,13 @@ def _load(conn: sqlite3.Connection):
 
     key = _cache_key(conn)
     if _cache["key"] != key:
-        rows = conn.execute("SELECT document_id, vector FROM embeddings WHERE model=?", (settings.embedding_model,)).fetchall()
+        rows = conn.execute(
+            """SELECT e.document_id, e.vector
+               FROM embeddings e
+               JOIN documents d ON d.id = e.document_id
+               WHERE e.model = ? AND d.status = 'indexed'""",
+            (settings.embedding_model,),
+        ).fetchall()
         ids = [r["document_id"] for r in rows]
         matrix = np.vstack([np.frombuffer(r["vector"], dtype="float32") for r in rows]) if rows else np.zeros((0, 0), dtype="float32")
         _cache.update(key=key, ids=ids, matrix=matrix)
@@ -45,6 +63,8 @@ def generate_embeddings(conn: sqlite3.Connection, only_missing: bool = True, bat
             [(r["id"], settings.embedding_model, int(v.shape[0]), v.tobytes(), utcnow()) for r, v in zip(batch, vectors)],
         )
         done += len(batch)
+    if done:
+        invalidate_embedding_cache()
     return {"embedded": done, "model": settings.embedding_model}
 
 

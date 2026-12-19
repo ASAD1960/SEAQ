@@ -28,6 +28,7 @@ def _clear_postings(conn: sqlite3.Connection, doc_id: int) -> None:
 def clear_document_index(conn: sqlite3.Connection, doc_id: int) -> None:
     """Remove a document's index entries without deleting the document."""
     _clear_postings(conn, doc_id)
+    conn.execute("DELETE FROM embeddings WHERE document_id = ?", (doc_id,))
     conn.execute("DELETE FROM document_statistics WHERE document_id = ?", (doc_id,))
     conn.execute("DELETE FROM terms WHERE document_frequency <= 0")
 

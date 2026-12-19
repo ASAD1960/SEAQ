@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from app.db import utcnow
 from app.indexing.inverted_index import build_index_text, clear_document_index, index_document
+from app.semantic.vector_store import invalidate_embedding_cache
 
 MIN_CONTENT_CHARS = 40
 
@@ -51,6 +52,8 @@ def ingest_document(
         (url, canonical_url, title, description, content, domain, content_type, digest, published_at, now, now, status),
     )
     doc_id = conn.execute("SELECT id FROM documents WHERE url=?", (url,)).fetchone()["id"]
+    conn.execute("DELETE FROM embeddings WHERE document_id = ?", (doc_id,))
+    invalidate_embedding_cache()
     if status == "extracted":
         index_document(conn, doc_id, build_index_text(title, description, content))
         status = "indexed"
