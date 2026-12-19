@@ -1,0 +1,3 @@
+# Optional: local semantic search (downloads the model once, then runs offline)
+-r requirements.txt
+sentence-transformers>=2.7

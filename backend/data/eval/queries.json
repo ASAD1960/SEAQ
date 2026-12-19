@@ -1,0 +1,12 @@
+{
+ "_note": "TOY sample judgments for the bundled sample corpus. Replace with your own corpus and independently judged relevance (grades 0-3) before reporting research results.",
+ "queries": [
+  {"id":"q1","query":"How does renewable energy reduce electricity costs?","relevant":{"local://sample/renewable-energy-costs":3,"local://sample/climate-change":1,"local://sample/fossil-fuel-plants":1}},
+  {"id":"q2","query":"How can students reduce the cost of university education?","relevant":{"local://sample/tuition-savings":3,"local://sample/student-financing":2}},
+  {"id":"q3","query":"what is an inverted index","relevant":{"local://sample/inverted-index":3}},
+  {"id":"q4","query":"BM25 ranking algorithm","relevant":{"local://sample/bm25":3,"local://sample/inverted-index":1}},
+  {"id":"q5","query":"how do search engines rank pages using links","relevant":{"local://sample/pagerank":3,"local://sample/bm25":1}},
+  {"id":"q6","query":"finding documents by meaning instead of exact words","relevant":{"local://sample/semantic-search":3}},
+  {"id":"q7","query":"how does a crawler respect website rules","relevant":{"local://sample/web-crawler":3}}
+ ]
+}

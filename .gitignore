@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/data/*.db*
+backend/data/eval/results/*
+!backend/data/eval/results/.gitkeep
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+.env
+.env.local
+*.log
+
+# Local backups
+backup-branding-*/
