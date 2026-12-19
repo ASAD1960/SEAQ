@@ -134,31 +134,32 @@ Run these commands from the `backend` directory.
 
 ```text
 SEAQ/
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ app/
-â”‚   â”‚   â”œâ”€â”€ api/             # Search and administration endpoints
-â”‚   â”‚   â”œâ”€â”€ crawler/         # Crawling, URL management and extraction
-â”‚   â”‚   â”œâ”€â”€ indexing/        # Custom inverted index
-â”‚   â”‚   â”œâ”€â”€ processing/      # Tokenization and text processing
-â”‚   â”‚   â”œâ”€â”€ ranking/         # BM25, TF-IDF, PageRank and fusion
-â”‚   â”‚   â”œâ”€â”€ search/          # Retrieval engine and result generation
-â”‚   â”‚   â”œâ”€â”€ semantic/        # Embeddings and vector search
-â”‚   â”‚   â”œâ”€â”€ config.py
-â”‚   â”‚   â”œâ”€â”€ db.py
-â”‚   â”‚   â””â”€â”€ main.py
-â”‚   â”œâ”€â”€ scripts/             # Crawling, indexing and evaluation
-â”‚   â”œâ”€â”€ tests/               # Automated test suite
-â”‚   â””â”€â”€ data/                # Local database and sample corpus
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ app/                 # Next.js application routes
-â”‚   â”œâ”€â”€ components/          # Reusable interface components
-â”‚   â””â”€â”€ public/              # Static assets
-â”œâ”€â”€ docs/
-â”‚   â”œâ”€â”€ ARCHITECTURE.md
-â”‚   â””â”€â”€ EVALUATION.md
-â”œâ”€â”€ setup.ps1
-â”œâ”€â”€ run-dev.ps1
-â””â”€â”€ README.md
+|-- backend/
+|   |-- app/
+|   |   |-- api/             # Search and administration endpoints
+|   |   |-- crawler/         # Crawling, URL management and extraction
+|   |   |-- indexing/        # Custom inverted index
+|   |   |-- processing/      # Tokenization and text processing
+|   |   |-- ranking/         # BM25, TF-IDF, PageRank and fusion
+|   |   |-- search/          # Retrieval engine and result generation
+|   |   |-- semantic/        # Embeddings and vector search
+|   |   |-- config.py
+|   |   |-- db.py
+|   |   -- main.py
+|   |-- scripts/             # Crawling, indexing and evaluation
+|   |-- tests/               # Automated test suite
+|   -- data/                # Local database and sample corpus
+|-- frontend/
+|   |-- app/                 # Next.js application routes
+|   |-- components/          # Reusable interface components
+|   -- public/              # Static assets
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   -- EVALUATION.md
+|-- setup.ps1
+|-- run-dev.ps1
+-- README.md
+
 ```
 
 ## Search Architecture
