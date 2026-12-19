@@ -6,7 +6,7 @@ import sqlite3
 from urllib.parse import urlsplit
 
 from app.db import utcnow
-from app.indexing.inverted_index import build_index_text, index_document
+from app.indexing.inverted_index import build_index_text, clear_document_index, index_document
 
 MIN_CONTENT_CHARS = 40
 
@@ -54,6 +54,8 @@ def ingest_document(
     if status == "extracted":
         index_document(conn, doc_id, build_index_text(title, description, content))
         status = "indexed"
+    else:
+        clear_document_index(conn, doc_id)
     return doc_id, status
 
 

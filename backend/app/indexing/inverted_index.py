@@ -25,6 +25,13 @@ def _clear_postings(conn: sqlite3.Connection, doc_id: int) -> None:
     conn.execute("DELETE FROM postings WHERE document_id = ?", (doc_id,))
 
 
+def clear_document_index(conn: sqlite3.Connection, doc_id: int) -> None:
+    """Remove a document's index entries without deleting the document."""
+    _clear_postings(conn, doc_id)
+    conn.execute("DELETE FROM document_statistics WHERE document_id = ?", (doc_id,))
+    conn.execute("DELETE FROM terms WHERE document_frequency <= 0")
+
+
 def index_document(conn: sqlite3.Connection, doc_id: int, text: str) -> int:
     """(Re)index one document. Returns its length in tokens."""
     _clear_postings(conn, doc_id)

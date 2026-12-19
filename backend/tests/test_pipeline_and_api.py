@@ -61,3 +61,20 @@ def test_admin_requires_token_and_works(loaded):
         assert client.post("/api/admin/seeds", headers=h, json={"urls": ["https://e.org", "bad"]}).json()["added"] == 1
         assert client.post("/api/admin/index/rebuild", headers=h).json()["documents"] == 3
         assert client.post("/api/admin/pagerank", headers=h).status_code == 200
+
+def test_reingest_as_duplicate_removes_old_index(loaded):
+    with connection() as conn:
+        doc_id = conn.execute("SELECT id FROM documents WHERE url=?", ("local://a",)).fetchone()["id"]
+        _, status = ingest_document(conn, url="local://a", title="Fossil fuels", content="Coal plants burn fuel and electricity costs depend on volatile fuel prices in markets.")
+        assert status == "duplicate"
+        assert conn.execute("SELECT COUNT(*) FROM postings WHERE document_id=?", (doc_id,)).fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM document_statistics WHERE document_id=?", (doc_id,)).fetchone()[0] == 0
+
+
+def test_reingest_as_empty_removes_old_index(loaded):
+    with connection() as conn:
+        doc_id = conn.execute("SELECT id FROM documents WHERE url=?", ("local://a",)).fetchone()["id"]
+        _, status = ingest_document(conn, url="local://a", title="Renewable energy", content="hi")
+        assert status == "empty"
+        assert conn.execute("SELECT COUNT(*) FROM postings WHERE document_id=?", (doc_id,)).fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM document_statistics WHERE document_id=?", (doc_id,)).fetchone()[0] == 0
