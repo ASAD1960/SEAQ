@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
 import { useCallback, useEffect, useState } from "react";
 import { apiGet, apiPost } from "@/lib/api";
 
@@ -35,9 +35,8 @@ export default function Admin() {
   const sum = (o?: Json) => Object.values(o ?? {}).reduce((a: number, b) => a + (b as number), 0);
 
   return (
-    <main className="wrap" style={{ paddingTop: 24 }}>
-      <p><Link href="/">← Back to search</Link></p>
-      <h1 style={{ fontFamily: "var(--serif)" }}>Administration</h1>
+    <><SiteNav /><main className="wrap admin-page">
+      <div className="admin-heading"><span className="resource-kicker">SEAQ CONTROL CENTER</span><h1>Administration</h1><p>Monitor indexing, manage crawling and maintain your search infrastructure.</p></div>
 
       <section className="panel">
         <h2>Admin token</h2>
@@ -107,6 +106,6 @@ export default function Admin() {
             <tbody>{failures.map((r, i) => <tr key={i}><td>{r.url}</td><td>{r.result}</td><td>{r.error_message}</td></tr>)}</tbody></table>
         )}
       </section>
-    </main>
+    </main></>
   );
 }
