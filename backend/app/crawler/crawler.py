@@ -10,6 +10,7 @@ import httpx
 from app.config import settings
 from app.crawler.extractor import extract_page
 from app.crawler.robots import RobotsChecker
+from app.crawler.transport import PinnedHTTPTransport
 from app.crawler.url_manager import add_urls, is_public_host, normalize_url, seed_domains
 from app.db import connection, utcnow
 from app.pipeline import add_links, ingest_document
@@ -84,15 +85,23 @@ class Crawler:
                     if resp.status_code != 200:
                         raise FetchError(f"HTTP {resp.status_code}", resp.status_code)
 
+                    content_length = resp.headers.get("content-length")
+                    if content_length is not None:
+                        try:
+                            if int(content_length) < 0 or int(content_length) > settings.crawl_max_bytes:
+                                raise FetchError("Response too large", resp.status_code)
+                        except ValueError as exc:
+                            raise FetchError("Invalid Content-Length", resp.status_code) from exc
+
                     ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
                     if ctype not in settings.allowed_content_types:
                         raise FetchError(f"Unsupported content type: {ctype or 'unknown'}", resp.status_code)
 
                     body = bytearray()
                     for chunk in resp.iter_bytes():
-                        body.extend(chunk)
-                        if len(body) > settings.crawl_max_bytes:
+                        if len(body) + len(chunk) > settings.crawl_max_bytes:
                             raise FetchError("Response too large", resp.status_code)
+                        body.extend(chunk)
 
                     return bytes(body).decode(resp.encoding or "utf-8", errors="replace"), current_url, ctype
 

@@ -114,3 +114,52 @@ def test_robots_blocks_private_redirect_before_request(monkeypatch):
 
     assert checker.allowed("https://site.test/page") is False
     assert len(requested) == 1
+
+
+def test_fetch_rejects_oversized_content_length(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "crawl_max_bytes", 32)
+    monkeypatch.setattr(crawler_mod, "is_public_host", lambda host: True)
+    requested = []
+
+    def handler(request):
+        requested.append(request.url.path)
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html", "content-length": "1000"},
+            content=b"<html>small body</html>",
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    try:
+        try:
+            Crawler(client=client)._fetch(client, "https://site.test/", {"site.test"})
+            assert False, "Expected oversized response to be rejected"
+        except crawler_mod.FetchError as exc:
+            assert "too large" in str(exc).lower()
+        assert requested == ["/"]
+    finally:
+        client.close()
+
+
+def test_fetch_rejects_oversized_actual_body(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "crawl_max_bytes", 32)
+    monkeypatch.setattr(crawler_mod, "is_public_host", lambda host: True)
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            content=b"x" * 100,
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    try:
+        try:
+            Crawler(client=client)._fetch(client, "https://site.test/", {"site.test"})
+            assert False, "Expected oversized response to be rejected"
+        except crawler_mod.FetchError as exc:
+            assert "too large" in str(exc).lower()
+    finally:
+        client.close()
