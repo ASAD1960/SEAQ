@@ -38,7 +38,7 @@ def is_public_host(host: str) -> bool:
     except ValueError:
         try:
             addrs = [ipaddress.ip_address(info[4][0]) for info in socket.getaddrinfo(host, None)]
-        except (socket.gaierror, UnicodeError):
+        except (OSError, UnicodeError):
             return False
     return bool(addrs) and all(a.is_global for a in addrs)
 
@@ -51,9 +51,14 @@ def add_urls(conn: sqlite3.Connection, urls: list[str], source_url: str | None =
         except ValueError as exc:
             rejected.append({"url": raw, "reason": str(exc)})
             continue
+        host = urlsplit(url).hostname
+        if not host or not is_public_host(host):
+            rejected.append({"url": raw, "reason": "Host does not resolve exclusively to public addresses"})
+            continue
+
         cur = conn.execute(
             "INSERT OR IGNORE INTO urls(url, source_url, domain, depth, discovered_at) VALUES (?,?,?,?,?)",
-            (url, source_url, urlsplit(url).hostname, depth, utcnow()),
+            (url, source_url, host, depth, utcnow()),
         )
         if cur.rowcount:
             added += 1

@@ -2,6 +2,7 @@
 import httpx
 
 from app.crawler import crawler as crawler_mod
+from app.crawler import url_manager as url_manager_mod
 from app.crawler.crawler import Crawler
 from app.crawler.url_manager import add_urls
 from app.db import connection
@@ -23,6 +24,7 @@ def handler(request: httpx.Request) -> httpx.Response:
 
 def test_crawl_respects_robots_and_scope(db, monkeypatch):
     monkeypatch.setattr(crawler_mod, "is_public_host", lambda host: True)
+    monkeypatch.setattr(url_manager_mod, "is_public_host", lambda host: True)
     from app.crawler import robots as robots_mod
     monkeypatch.setattr(robots_mod, "is_public_host", lambda host: True)
     with connection() as conn:
