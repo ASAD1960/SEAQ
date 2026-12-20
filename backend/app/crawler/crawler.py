@@ -47,20 +47,56 @@ class Crawler:
     def _allowed_domains(self, conn) -> set[str]:
         return set(settings.allowed_domains) | seed_domains(conn)
 
-    def _fetch(self, client: httpx.Client, url: str) -> tuple[str, str, str]:
+    def _fetch(self, client: httpx.Client, url: str, allowed_domains: set[str]) -> tuple[str, str, str]:
+        current_url = normalize_url(url)
+        visited = set()
+
         try:
-            with client.stream("GET", url, headers={"Accept": "text/html,application/xhtml+xml"}) as resp:
-                if resp.status_code != 200:
-                    raise FetchError(f"HTTP {resp.status_code}", resp.status_code)
-                ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
-                if ctype not in settings.allowed_content_types:
-                    raise FetchError(f"Unsupported content type: {ctype or 'unknown'}", resp.status_code)
-                body = bytearray()
-                for chunk in resp.iter_bytes():
-                    body.extend(chunk)
-                    if len(body) > settings.crawl_max_bytes:
-                        raise FetchError("Response too large", resp.status_code)
-                return bytes(body).decode(resp.encoding or "utf-8", errors="replace"), str(resp.url), ctype
+            for _ in range(6):
+                current_url = normalize_url(current_url)
+                host = urlsplit(current_url).hostname or ""
+
+                if host not in allowed_domains or not is_public_host(host):
+                    raise FetchError("Redirect target is outside the allowed public scope")
+                if current_url in visited:
+                    raise FetchError("Redirect loop detected")
+                visited.add(current_url)
+
+                with client.stream(
+                    "GET", current_url,
+                    headers={"Accept": "text/html,application/xhtml+xml"},
+                    follow_redirects=False,
+                ) as resp:
+                    if resp.status_code in (301, 302, 303, 307, 308):
+                        location = resp.headers.get("location")
+                        if not location:
+                            raise FetchError("Redirect response missing Location header", resp.status_code)
+                        try:
+                            target = normalize_url(location, current_url)
+                        except ValueError as exc:
+                            raise FetchError(f"Invalid redirect target: {exc}", resp.status_code) from exc
+                        target_host = urlsplit(target).hostname or ""
+                        if target_host not in allowed_domains or not is_public_host(target_host):
+                            raise FetchError("Redirected outside allowed public domains", resp.status_code)
+                        current_url = target
+                        continue
+
+                    if resp.status_code != 200:
+                        raise FetchError(f"HTTP {resp.status_code}", resp.status_code)
+
+                    ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
+                    if ctype not in settings.allowed_content_types:
+                        raise FetchError(f"Unsupported content type: {ctype or 'unknown'}", resp.status_code)
+
+                    body = bytearray()
+                    for chunk in resp.iter_bytes():
+                        body.extend(chunk)
+                        if len(body) > settings.crawl_max_bytes:
+                            raise FetchError("Response too large", resp.status_code)
+
+                    return bytes(body).decode(resp.encoding or "utf-8", errors="replace"), current_url, ctype
+
+            raise FetchError("Too many redirects")
         except httpx.HTTPError as exc:
             raise FetchError(f"{type(exc).__name__}: {exc}") from exc
 
@@ -126,7 +162,7 @@ class Crawler:
             return False, 0
         delay = max(delay, robots.crawl_delay(url) or 0)
         try:
-            html, final_url, ctype = self._fetch(client, url)
+            html, final_url, ctype = self._fetch(client, url, allowed_domains)
             final_url = normalize_url(final_url)
             final_host = urlsplit(final_url).hostname or ""
             if final_host not in allowed_domains or not is_public_host(final_host):
