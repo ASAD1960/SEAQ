@@ -106,8 +106,11 @@ class Crawler:
         pause = pause or threading.Event()
         own_client = self.client is None
         client = self.client or httpx.Client(
-            headers={"User-Agent": settings.user_agent}, timeout=settings.crawl_timeout, follow_redirects=True,
-            limits=httpx.Limits(max_connections=2),
+            transport=PinnedHTTPTransport(limits=httpx.Limits(max_connections=2)),
+            headers={"User-Agent": settings.user_agent},
+            timeout=settings.crawl_timeout,
+            follow_redirects=True,
+            trust_env=False,
         )
         robots = RobotsChecker(client, settings.user_agent)
         crawled = 0
