@@ -8,24 +8,29 @@ SEAQ is a local-first search engine developed to explore how modern search syste
 
 ## Screenshots
 
-### Application Overview
+### 1. Homepage
 
-| Homepage | Keyword Search |
-|---|---|
-| ![SEAQ Homepage](screenshots/01-homepage.png) | ![Keyword Search](screenshots/02-keyword-search.png) |
+![SEAQ Homepage](screenshots/01-homepage.png)
 
-### Search Capabilities
+### 2. Keyword Search
 
-| Semantic Search | Hybrid Search |
-|---|---|
-| ![Semantic Search](screenshots/03-semantic-search.png) | ![Hybrid Search](screenshots/04-hybrid-search.png) |
+![Keyword Search](screenshots/02-keyword-search.png)
 
-### Administration and API
+### 3. Semantic Search
 
-| Admin Dashboard | API Documentation |
-|---|---|
-| ![Admin Dashboard](screenshots/05-admin-dashboard.png) | ![API Documentation](screenshots/06-api-documentation.png) |
+![Semantic Search](screenshots/03-semantic-search.png)
 
+### 4. Hybrid Search
+
+![Hybrid Search](screenshots/04-hybrid-search.png)
+
+### 5. Admin Dashboard
+
+![Admin Dashboard](screenshots/05-admin-dashboard.png)
+
+### 6. API Documentation
+
+![API Documentation](screenshots/06-api-documentation.png)
 
 ## Features
 
