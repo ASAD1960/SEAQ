@@ -1,10 +1,31 @@
-﻿# SEAQ
+# SEAQ
 
 **An Independent Search Engine â€” Built from the Ground Up**
 
 SEAQ is a local-first search engine developed to explore how modern search systems crawl, index, retrieve, and rank web content. It combines traditional information retrieval techniques with semantic search to deliver keyword-based, meaning-based, and hybrid search experiences without depending on external search APIs.
 
 **Created and developed by Asad Yar.**
+
+## Screenshots
+
+### Application Overview
+
+| Homepage | Keyword Search |
+|---|---|
+| ![SEAQ Homepage](screenshots/01-homepage.png) | ![Keyword Search](screenshots/02-keyword-search.png) |
+
+### Search Capabilities
+
+| Semantic Search | Hybrid Search |
+|---|---|
+| ![Semantic Search](screenshots/03-semantic-search.png) | ![Hybrid Search](screenshots/04-hybrid-search.png) |
+
+### Administration and API
+
+| Admin Dashboard | API Documentation |
+|---|---|
+| ![Admin Dashboard](screenshots/05-admin-dashboard.png) | ![API Documentation](screenshots/06-api-documentation.png) |
+
 
 ## Features
 
@@ -22,7 +43,7 @@ SEAQ is a local-first search engine developed to explore how modern search syste
 
 | Layer | Technologies |
 |---|---|
-| Frontend | Next.js 14, React 18, TypeScript |
+| Frontend | Next.js 15, React 19, TypeScript |
 | Backend | Python, FastAPI |
 | Database | SQLite |
 | Web Crawling | HTTPX, BeautifulSoup |
@@ -153,6 +174,7 @@ SEAQ/
 |   |-- app/                 # Next.js application routes
 |   |-- components/          # Reusable interface components
 |   -- public/              # Static assets
+|-- screenshots/          # Project screenshots
 |-- docs/
 |   |-- ARCHITECTURE.md
 |   -- EVALUATION.md
